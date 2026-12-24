@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 贡献指南与开发规范
+    url: https://github.com/Felix-cy110/MoGo-server/blob/main/CONTRIBUTING.md
+    about: 分支、提交、PR 与验证要求；实现细节见 AGENTS.md。
+  - name: 安全漏洞私密报告
+    url: https://github.com/Felix-cy110/MoGo-server/security/advisories/new
+    about: 请勿在公开 Issue 中披露漏洞细节，流程见 SECURITY.md。
+  - name: MoGo 客户端问题
+    url: https://github.com/Felix-cy110/MoGo/issues
+    about: 手机端、Web 调试端与本机离线核心的问题请提到客户端仓库。
