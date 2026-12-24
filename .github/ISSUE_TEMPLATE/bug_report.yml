@@ -1,0 +1,77 @@
+name: 缺陷报告
+description: 报告服务端接口、数据或行为缺陷
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请先搜索已有 Issue，避免重复。
+        请勿粘贴真实凭据、令牌、个人资料或财务明细，日志与截图需脱敏。
+        安全漏洞请改用仓库 Security 标签页的私密报告渠道，见 SECURITY.md。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 简要说明缺陷是什么，影响哪个接口或业务模块。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 列出请求方法、路径、请求体示例和前置数据条件，使用隔离的测试数据。
+      placeholder: |
+        1. 准备测试数据 ...
+        2. 调用 POST /api/... ，请求体 ...
+        3. 观察响应 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      description: 包含 HTTP 状态码、稳定错误 code 与响应体（脱敏）。
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与堆栈（脱敏）
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: commit
+    attributes:
+      label: 代码版本
+      description: 分支名与 commit SHA，或发布版本号。
+      placeholder: main @ 860ebdd
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境信息
+      description: JDK、Spring Boot、MyBatis Starter、PostgreSQL 版本与操作系统、部署方式。
+      placeholder: |
+        JDK 21 / Spring Boot 4.1.x / PostgreSQL 17 / macOS 15 / 本地运行
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，确认不是重复报告
+          required: true
+        - label: 我已移除凭据、密钥与真实用户数据
+          required: true
+        - label: 这不是安全漏洞（安全漏洞走私密报告渠道）
+          required: true
