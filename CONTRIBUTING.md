@@ -11,7 +11,7 @@
 ## 分支与任务粒度
 
 - 从最新的远端默认分支 `main` 创建独立分支；维护者指定基准分支时按指定分支执行。
-- 分支命名使用 `<type>/<简短英文说明>`，例如 `feat/finance-expense-api`、`fix/expense-idempotency`、`docs/contributing-guide`。
+- 分支命名使用 `<type>/<简短英文说明>`，例如 `feat/leetcode-interview`、`fix/interview-validation`、`docs/contributing-guide`。
 - **每个有仓库变更的任务完成后创建一个独立 PR，包括纯文档和配置变更。** 同一任务的后续修订推送到原分支，更新已有 PR，不新开 PR。
 - 只提交本次任务的变更，不夹带无关重构、格式化或本地数据。未经维护者要求不自行合并。
 
@@ -19,11 +19,11 @@
 
 遵循 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/)：
 
-- 提交默认采用 `<type>: <中文说明>`，例如 `feat: 新增消费记录写入接口`。
+- 提交默认采用 `<type>: <中文说明>`，例如 `feat: 新增力扣面试辅助模块`。
 - PR 标题可带 scope，写作 `<type>(<scope>): <中文说明>`，标题说明和正文使用中文。
 - 常用 type：`feat`、`fix`、`docs`、`refactor`、`test`、`build`、`ci`、`chore`、`perf`。
 - description 简洁明确地描述实际变更，不使用「更新代码」「修改问题」等含糊标题。
-- 破坏性变更使用 `!` 标记（如 `feat!: 调整消费接口金额单位`）或在正文添加 `BREAKING CHANGE:` 说明影响与迁移方式。
+- 破坏性变更使用 `!` 标记（如 `feat!: 调整面试接口响应结构`）或在正文添加 `BREAKING CHANGE:` 说明影响与迁移方式。
 
 ## Pull Request 要求
 
@@ -37,22 +37,27 @@
 
 创建后核对目标分支和文件范围，并在交付说明中附上 PR 链接。推送或创建 PR 失败时，说明阻塞原因、已完成步骤和待办事项。
 
+## 模块归属
+
+- 首期业务改动放在 `leetcode-interview`。仅将无业务归属的公共逻辑放入 ServerCore（`server-core`）。启动模块 `server-app` 只负责启动与装配。
+- 新业务创建独立的 Maven 子模块及 `pom.xml`，按[模块内部分层](AGENTS.md#模块内部分层)组织源码、资源和测试。在根 POM 注册模块，在 `server-app` 声明依赖并导入模块配置。验证新模块可以独立构建，移除装配后其他模块仍可运行。
+- 业务模块之间通过提供方的 `-api` 契约协作，禁止直接依赖其他业务的实现模块、访问其 Mapper 或读写其表。新增跨模块调用时补充契约测试。
+
 ## 代码与测试
 
-- 遵守调用方向 `Controller / Task → Service 接口 → ServiceImpl → Mapper`；Controller 不写业务规则，对外接口不直接收发 Entity。
-- 跨模块只依赖对方公开的 Service 接口和契约 DTO，不依赖实现类、Mapper、Entity，也不跨模块读写表。
-- 常量与枚举归入所属模块的 `enums` 包并按用途分文件；持久化和接口使用显式稳定的 `code`，不依赖枚举序号或展示文案。
+- 遵守调用方向 `Controller / Task → Service 接口 → ServiceImpl → Mapper`。Controller 不写业务规则，对外接口不直接收发 Entity。
+- 常量与枚举归入所属模块的 `enums` 包并按用途分文件。持久化和接口使用显式稳定的 `code`，不依赖枚举序号或展示文案。
 - Kotlin 优先 `val`、不可变集合和明确可空类型，避免 `!!`；使用构造器注入，不在单例 Bean 中保存请求状态。
-- 金额沿用 `amountCents` 整数分（Kotlin `Long`、PostgreSQL `BIGINT`）；需要小数精度时使用 `BigDecimal` 与 `NUMERIC` 并明确舍入规则。
+- 需要小数精度时使用 `BigDecimal` 与 `NUMERIC` 并明确舍入规则。若将来对接已有 `amountCents` 字段，沿用整数分（Kotlin `Long`、PostgreSQL `BIGINT`）。
 - SQL 使用 MyBatis 占位符绑定，动态列名和排序字段走受控映射，禁止拼接外部输入。
-- 结构变更使用 Flyway 递增迁移，已应用脚本不可修改；涉及已有数据时说明兼容方式、回填和失败恢复方案。
+- 使用所属模块独立的 PostgreSQL schema 和 Flyway 迁移历史。已应用脚本不可修改，涉及已有数据时说明兼容方式、回填和失败恢复方案。
 - 写入事务在 Service 实现的业务入口用 `@Transactional` 管理，明确回滚条件；并发写入依赖唯一约束、条件更新或合适的锁，不只靠先查后写。
 - 按改动范围补充测试：业务规则覆盖正常、边界和失败路径，接口覆盖参数与错误码，数据库变更验证空库初始化和已有数据升级，幂等与并发逻辑验证重复请求或多实例竞争。
 - 关键处（公共契约、复杂业务规则、幂等判定、事务与并发边界、精度转换、不可逆迁移）写简洁中文注释，说明原因、约束和例外；公共接口优先 KDoc，行为变化时同步修正注释。
 
 ## 验证与交付
 
-- Maven 工程建立后优先执行 `./mvnw verify`，未提供 Wrapper 时执行 `mvn verify`。
+- Maven 工程建立后，在根目录执行 `mvn -pl leetcode-interview -am verify` 验证力扣面试辅助及其依赖。修改 `server-core`、父 POM、模块装配或跨模块契约时执行 `mvn verify` 验证整个工程。提供 Wrapper 后优先使用 `./mvnw`。
 - 纯文档变更检查路径、示例和约定的一致性。
 - 交付时说明执行过的检查、结果和未验证项，不把「未运行」写成「已通过」。
 - 调试结束后停止本次启动的服务、数据库和容器，释放占用端口；保留维护者已有进程和工作区改动。
